@@ -1,7 +1,7 @@
 # VISHWA AI™ — DC Ampere & Motherboard Fault Analyzer (v1.0)
 
 **Engineered by PARIHAR ENTERPRISES (VISHWA AI™ & VISHWA CUE™)**  
-**Live Production App:** https://github.io
+**Live Production App:** https://pariharenterprises.github.io/vishwa-ai-fault-analyzer/
 
 ---
 
