@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VISHWA AI&trade; &mdash; DC Ampere &amp; Motherboard Fault Analyzer</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --card: #131c31;
+    --border: #24324d;
+    --accent: #00d4ff;
+    --accent2: #10b981;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 20px; line-height: 1.5; }
+  .container { max-width: 920px; margin: 0 auto; }
+  .header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .brand-title { font-size: 1.45rem; font-weight: 700; color: var(--accent); letter-spacing: 0.4px; }
+  .brand-sub { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+  .badge { background: rgba(0, 212, 255, 0.12); color: var(--accent); border: 1px solid rgba(0, 212, 255, 0.35); padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  select {
+    width: 100%; padding: 12px; border-radius: 8px; background: #0b1120; color: var(--text);
+    border: 1px solid var(--border); font-size: 0.95rem; outline: none; cursor: pointer;
+  }
+  select:focus { border-color: var(--accent); }
+  .btn-row { display: flex; gap: 12px; margin-bottom: 22px; flex-wrap: wrap; }
+  button {
+    padding: 12px 22px; border-radius: 8px; border: none; font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: 0.2s;
+  }
+  .btn-primary { background: var(--accent); color: #05101c; flex: 1; min-width: 200px; }
+  .btn-primary:hover { background: #38bdf8; }
+  .btn-secondary { background: #1e293b; color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: #334155; }
+  .result-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; display: none; }
+  .result-box.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .res-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
+  .res-title { font-size: 1.2rem; font-weight: 700; color: #fff; }
+  .risk-pill { padding: 4px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; }
+  .risk-high { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid var(--danger); }
+  .risk-med { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid var(--warn); }
+  .risk-low { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid var(--accent2); }
+  .sop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 16px; }
+  .sop-step { background: #0b1120; border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .sop-step h4 { font-size: 0.85rem; color: var(--accent); margin-bottom: 6px; text-transform: uppercase; }
+  .sop-step p { font-size: 0.92rem; color: #e2e8f0; }
+  .safety-bar { background: rgba(245, 158, 11, 0.12); border-left: 4px solid var(--warn); padding: 12px 16px; border-radius: 6px; font-size: 0.9rem; color: #fde68a; }
+  .footer { text-align: center; margin-top: 28px; font-size: 0.8rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <div class="brand-title">VISHWA AI&trade; &mdash; DC Ampere &amp; Fault Analyzer</div>
+      <div class="brand-sub">4-Layer Chip-Level Bench Diagnostic Engine &bull; By PARIHAR ENTERPRISES</div>
+    </div>
+    <span class="badge">v1.0 &bull; Global Technician Edition</span>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <label for="deviceType">1. Select Device Platform</label>
+      <select id="deviceType" onchange="updateSymptoms()">
+        <option value="mobile">Smartphone / iPhone Motherboard</option>
+        <option value="laptop">Laptop Motherboard (19V / Type-C)</option>
+      </select>
+    </div>
+    <div class="card">
+      <label for="ampReading">2. DC Power Supply Ampere Behavior</label>
+      <select id="ampReading">
+        <option value="auto_high">Auto-Ampere (0.05A &ndash; 2.50A+ before Power Key)</option>
+        <option value="zero">0.00A (No Response on Power Key Press)</option>
+        <option value="low_stuck">Stuck Low Boot (0.04A &ndash; 0.18A then drops/freezes)</option>
+        <option value="mid_stuck">Stuck Mid Boot (0.20A &ndash; 0.45A, No Display/Logo)</option>
+        <option value="boot_loop">Cycles 0.10A &rarr; 0.85A &rarr; 0.00A (Auto Restart)</option>
+      </select>
+    </div>
+    <div class="card">
+      <label for="symptom">3. Primary Visual / Functional Symptom</label>
+      <select id="symptom">
+        <option value="dead">Completely Dead / Overheating</option>
+        <option value="charging">Fake Charging / Slow Charging</option>
+        <option value="backlight">Graphics Visible, No Backlight</option>
+        <option value="network">Baseband Unknown / No Service</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-primary" onclick="runDiagnostic()">Run 4-Layer VISHWA AI&trade; Diagnosis</button>
+    <button class="btn-secondary" onclick="window.print()">Print / Save Bench Report</button>
+  </div>
+
+  <div id="resultBox" class="result-box">
+    <div class="res-header">
+      <div class="res-title" id="resTitle">Diagnostic Result</div>
+      <span class="risk-pill" id="riskPill">SHORT CIRCUIT</span>
+    </div>
+    <div class="sop-grid">
+      <div class="sop-step">
+        <h4>Layer 1: Root-Cause Suspects</h4>
+        <p id="layer1"></p>
+      </div>
+      <div class="sop-step">
+        <h4>Layer 2: Cold Test &amp; Check</h4>
+        <p id="layer2"></p>
+      </div>
+      <div class="sop-step">
+        <h4>Layer 3: Bench Fix Action</h4>
+        <p id="layer3"></p>
+      </div>
+      <div class="sop-step">
+        <h4>Layer 4: Post-Repair Verify</h4>
+        <p id="layer4"></p>
+      </div>
+    </div>
+    <div class="safety-bar" id="safetyNote"></div>
+  </div>
+
+  <div class="footer">
+    Engineered by PARIHAR ENTERPRISES (VISHWA AI&trade;) &bull; Offline Single-File Commercial Bench Tool
+  </div>
+</div>
+
+<script>
+const db = {
+  "mobile_auto_high": {
+    title: "Primary Rail (VBAT / VPH_PWR / VDD_MAIN) Short Circuit",
+    risk: "HIGH SHORT RISK", riskClass: "risk-high",
+    l1: "Shorted filter capacitor, Charging/PMIC IC, Backlight diode, or RF PA directly connected to VBAT/VPH_PWR line.",
+    l2: "Set multimeter to Diode Mode. Check GR value on Battery Connector (+) and VPH_PWR coil (expect 0.000-0.015V beep).",
+    l3: "Apply Rosin smoke on board. Inject 1.5V-3.8V (Max 2A-3A) on VPH_PWR line to locate the melting/heating component and replace it.",
+    l4: "Re-check Diode GR on VPH_PWR (should return to 0.300-0.450V). Connect DC supply at 4.0V and confirm 0.00A idle draw.",
+    safety: "SAFETY LIMIT: Never inject above 4.2V on VBAT/VPH_PWR. Never inject voltage directly into CPU/RAM buck lines (>1.8V destroys SoC)."
+  },
+  "mobile_zero": {
+    title: "Open Power-On Trigger / Dead PMIC Input Line",
+    risk: "OPEN LINE / PMIC", riskClass: "risk-med",
+    l1: "Broken Power Key flex/trace, open VBAT to PMIC line, missing RTC 32.768kHz crystal, or faulty Primary PMIC.",
+    l2: "Measure voltage at Power Key pad (expect 1.8V-3.8V). Verify VBAT reaches Primary PMIC input capacitors.",
+    l3: "Short Power Key test point to GND with tweezers. If still 0.00A, reball or replace Primary PMIC and inspect 32.768kHz crystal.",
+    l4: "Press Power Key and verify clean current step-up from 0.00A -> 0.08A -> 0.45A+ with normal boot sequence.",
+    safety: "SAFETY LIMIT: Keep hot-air station at 330C-350C with Kapton heat-shielding over nearby underfilled CPU/UFS."
+  },
+  "mobile_low_stuck": {
+    title: "Secondary Buck Rail / PMIC LDO / UFS Boot Handshake Fault",
+    risk: "PMIC / STORAGE", riskClass: "risk-med",
+    l1: "Shorted secondary buck coil (S1-S8), missing 1.8V/2.8V UFS/eMMC supply, or corrupted bootloader/UFS health.",
+    l2: "Check Diode GR on all buck coils around PMIC. Measure 1.8V VIO and 2.85V VCC near UFS/eMMC during power press.",
+    l3: "Lift suspected shorted buck coil to isolate PMIC vs. load side. Reball PMIC or test UFS health on ISP/BGA programmer.",
+    l4: "Verify all buck voltages stabilize without thermal spike and current crosses 0.25A threshold smoothly.",
+    safety: "SAFETY LIMIT: Do not inject >1.2V on CPU Core/Modem buck coils; use thermal camera or rosin at 0.9V-1.1V max."
+  },
+  "mobile_mid_stuck": {
+    title: "CPU-RAM Communication / Firmware / Display Interface Hang",
+    risk: "SoC / RAM / OS", riskClass: "risk-high",
+    l1: "Dry solder under Dual-Decker RAM/CPU, corrupted OS partition, or I2C bus hang from faulty peripheral IC.",
+    l2: "Connect USB cable to PC to check port detection (9008 EDL / Preloader / BROM / DFU). Inspect I2C pull-up lines (1.8V).",
+    l3: "Flash clean official firmware if detected in EDL/DFU. If port is absent or hangs at 0.30A, reball RAM/CPU carefully.",
+    l4: "Confirm full boot to home screen, touch responsiveness, IMEI/Baseband validity, and normal idle current.",
+    safety: "SAFETY LIMIT: Use low-melt solder wick and controlled 280C-300C temperature when separating stacked RAM."
+  },
+  "mobile_boot_loop": {
+    title: "Battery Sense (BSI/BAT_ID) / Over-Current Protection / Corrupt System",
+    risk: "PROTECTION LOOP", riskClass: "risk-low",
+    l1: "Faulty battery protection BMS, open BSI/NTC thermal line, shorted speaker/vibrator rail, or corrupted OS.",
+    l2: "Test board with a known-good original battery and check Diode GR on BSI and NTC battery connector pins.",
+    l3: "Repair open NTC/BSI resistor line near battery connector, replace battery BMS flex, or perform clean firmware restore.",
+    l4: "Verify stable boot without rebooting under load (camera, Wi-Fi, and 5G/4G call test).",
+    safety: "SAFETY LIMIT: Always verify battery NTC/ID resistance before sealing device to prevent slow-charging or thermal warnings."
+  },
+  "laptop_auto_high": {
+    title: "19V VIN Main Power Rail Short Circuit",
+    risk: "19V RAIL SHORT", riskClass: "risk-high",
+    l1: "Shorted high-side CPU/GPU MOSFET, shorted ceramic capacitor on 19V B+ rail, or faulty DC-IN/Charging IC.",
+    l2: "Check resistance to GND on Current Sense Resistor (CLR) after 2nd DC-IN MOSFET (expect >500 Ohm; <10 Ohm = dead short).",
+    l3: "Inject 1.0V-2.5V (Max 3A-4A) at CLR after removing CMOS battery. Identify heating MOSFET/capacitor and replace.",
+    l4: "Confirm CLR resistance returns to normal kilo-ohm range and bench supply draws 0.005A-0.015A at 19.0V idle.",
+    safety: "SAFETY LIMIT: NEVER inject 19V directly into a shorted B+ rail - if a high-side CPU MOSFET is shorted, 19V will destroy the CPU."
+  },
+  "laptop_zero": {
+    title: "DC-IN Protection Gate / Missing 3.3V & 5V Always-On (ALW)",
+    risk: "NO 3V/5V ALW", riskClass: "risk-med",
+    l1: "1st/2nd DC-IN MOSFET gate drive failure (ACDRV), dead Charging IC (BQ/ISL), or missing 3.3V LDO on 3V/5V PWM IC.",
+    l2: "Measure 19V across 1st and 2nd MOSFETs, ACDET (~2.6V), and 3.3V VREG3 on the 3V/5V standby controller.",
+    l3: "Replace faulty Charging IC or dual N-channel MOSFETs if ACDRV is missing; replace 3V/5V PWM controller if LDO is absent.",
+    l4: "Confirm stable 3.3V and 5.0V ALW rails and 3.3V present on Power Switch pin.",
+    safety: "SAFETY LIMIT: Always disconnect main battery and CMOS coin cell before probing MOSFET gates."
+  },
+  "laptop_low_stuck": {
+    title: "EC / Super I/O Wake-Up or Standby Bios Handshake Stall",
+    risk: "EC / BIOS FAULT", riskClass: "risk-med",
+    l1: "Corrupted EC/Main SPI BIOS firmware, missing RSMRST# signal from EC to PCH, or faulty 32.768kHz RTC circuit.",
+    l2: "Check 3.3V on BIOS Pin 8, verify LID_SW# is 3.3V (high), and check RSMRST# transition upon pressing power button.",
+    l3: "Backup original BIOS dump, flash clean ME-cleaned BIOS binary onto SPI chip, or replace faulty EC chip.",
+    l4: "Verify board triggers SLP_S4#/SLP_S3# and advances current draw past 0.25A.",
+    safety: "SAFETY LIMIT: Always save a verified backup of the original BIOS chip before erasing or reprogramming."
+  },
+  "laptop_mid_stuck": {
+    title: "Missing CPU VCore / RAM VDDQ / PLT_RST# Sequence Halt",
+    risk: "NO DISPLAY RAIL", riskClass: "risk-high",
+    l1: "Missing RAM supply (1.2V DDR4 / 1.1V DDR5), inactive CPU VCore PWM, or missing PLT_RST# (3.3V) reset signal.",
+    l2: "Measure voltages sequentially: 3.3V/5V -> RAM VDDQ -> 1.05V PCH -> CPU VCore (0.8V-1.1V) -> PLT_RST#.",
+    l3: "Test with known-good RAM stick in alternate slot; repair missing enable signal or replace faulty VCore driver/IC.",
+    l4: "Confirm USB keyboard CapsLock toggles cleanly and internal eDP + external HDMI display output work.",
+    safety: "SAFETY LIMIT: Re-seat heatsink with fresh thermal paste before running extended no-display voltage checks."
+  },
+  "laptop_boot_loop": {
+    title: "Thermal Shutdown / Corrupt BIOS ME Region / VCore Over-Current",
+    risk: "THERMAL / ME LOOP", riskClass: "risk-low",
+    l1: "Dry thermal paste / stalled cooling fan, corrupted Intel ME region in BIOS, or unstable VCore phase capacitor.",
+    l2: "Inspect fan spin on startup, check temperature near CPU/GPU die, and monitor VCore stability on oscilloscope/meter.",
+    l3: "Clean heatsink fins, apply high-grade thermal compound, and flash clean BIOS with matched ME region.",
+    l4: "Run 15-minute stress test verifying stable temperatures (<85C) and zero unexpected shutdowns.",
+    safety: "SAFETY LIMIT: Never power on a modern laptop motherboard without a heatsink mounted on the CPU/GPU die."
+  }
+};
+
+function updateSymptoms() {
+  const dev = document.getElementById("deviceType").value;
+  const sym = document.getElementById("symptom");
+  if (dev === "laptop") {
+    sym.innerHTML = `
+      <option value="dead">No Power / Dead Board</option>
+      <option value="no_disp">Fan Spins, No Display on Screen</option>
+      <option value="charging">Not Charging / Battery Not Detected</option>
+      <option value="restart">Turns On & Off Repeatedly</option>
+    `;
+  } else {
+    sym.innerHTML = `
+      <option value="dead">Completely Dead / Overheating</option>
+      <option value="charging">Fake Charging / Slow Charging</option>
+      <option value="backlight">Graphics Visible, No Backlight</option>
+      <option value="network">Baseband Unknown / No Service</option>
+    `;
+  }
+}
+
+function runDiagnostic() {
+  const dev = document.getElementById("deviceType").value;
+  const amp = document.getElementById("ampReading").value;
+  const key = `${dev}_${amp}`;
+  const data = db[key];
+  if (!data) return;
+
+  document.getElementById("resTitle").textContent = data.title;
+  const pill = document.getElementById("riskPill");
+  pill.textContent = data.risk;
+  pill.className = `risk-pill ${data.riskClass}`;
+  document.getElementById("layer1").textContent = data.l1;
+  document.getElementById("layer2").textContent = data.l2;
+  document.getElementById("layer3").textContent = data.l3;
+  document.getElementById("layer4").textContent = data.l4;
+  document.getElementById("safetyNote").textContent = data.safety;
+
+  const box = document.getElementById("resultBox");
+  box.classList.remove("active");
+  void box.offsetWidth;
+  box.classList.add("active");
+}
+</script>
+</body>
+</html>
